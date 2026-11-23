@@ -130,8 +130,9 @@
   }
 
   // ─── 会話 ────────────────────────
-  const dlg = { resolve: null, full: '', shown: 0, timer: null, opened: 0 };
-  function say(str) {
+  const dlg = { resolve: null, full: '', shown: 0, timer: null, opened: 0, slow: false, readyAt: 0 };
+  // slow: 一文字ずつゆっくり出し、出し終えて少し待つまでクリックを受け付けない（連打で読み飛ばさせない）
+  function say(str, slow) {
     const i = str.indexOf('|');
     const name = i >= 0 ? str.slice(0, i) : '';
     const text = i >= 0 ? str.slice(i + 1) : str;
@@ -147,17 +148,26 @@
     box.hidden = false;
     dlg.opened = performance.now();
     dlg.full = text; dlg.shown = 0;
+    dlg.slow = !!slow;
+    dlg.readyAt = Infinity;
     clearInterval(dlg.timer);
     dlg.timer = setInterval(() => {
-      dlg.shown = Math.min(dlg.full.length, dlg.shown + 2);
+      dlg.shown = Math.min(dlg.full.length, dlg.shown + (slow ? 1 : 2));
       tx.textContent = dlg.full.slice(0, dlg.shown);
-      if (dlg.shown >= dlg.full.length) { clearInterval(dlg.timer); dlg.timer = null; nx.classList.remove('hide'); }
-    }, 28);
+      if (dlg.shown >= dlg.full.length) {
+        clearInterval(dlg.timer); dlg.timer = null;
+        if (slow) {
+          dlg.readyAt = performance.now() + 1200;
+          setTimeout(() => { if (dlg.full === text && !dlg.timer) nx.classList.remove('hide'); }, 1200);
+        } else nx.classList.remove('hide');
+      }
+    }, slow ? 110 : 28);
     return new Promise((res) => { dlg.resolve = res; });
   }
   function advance() {
     if ($('dialog').hidden) return;
     if (performance.now() - dlg.opened < 160) return;
+    if (dlg.slow && (dlg.timer || performance.now() < dlg.readyAt)) return;
     if (dlg.timer) {
       clearInterval(dlg.timer); dlg.timer = null;
       $('dialog').querySelector('.dtext').textContent = dlg.full;
@@ -191,6 +201,7 @@
 
   async function step(st) {
     if (typeof st === 'string') return say(st);
+    if (st.slow) return say(st.slow, true);
     if (st.flag) g.flags[st.flag] = true;
     if (st.journal && !g.journal.includes(st.journal)) {
       g.journal.push(st.journal);
@@ -706,7 +717,7 @@
 
   // ─── エンディング ─────────────────────
   async function ending(line) {
-    await say(line);
+    await say(line, true);
     // 最後の台詞のあとは、何も続けない
     S.stop();
     $('fade').classList.add('instant', 'on');
