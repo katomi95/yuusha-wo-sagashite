@@ -53,8 +53,28 @@
         crunch: { label: '食らいつく', dmg: 13, target: 'lowest', heavy: true },
       },
     },
+    dogs: {
+      name: '野犬の群れ', hp: 30, armor: 0, art: 'dogs', feintBreaks: true,
+      pattern: ['bite', 'pack', 'bite', 'windup', 'rush'], loopFrom: 0,
+      actions: {
+        bite: { label: '噛みつく', dmg: 5, target: 'random' },
+        pack: { label: '群れで飛びかかる', dmg: 3, target: 'all' },
+        windup: { label: '遠吠えしている', windup: true, note: '次に一斉に襲ってくる' },
+        rush: { label: '一斉に襲いかかる', dmg: 8, target: 'all', heavy: true },
+      },
+    },
+    spider: {
+      name: '大グモ', hp: 34, armor: 2, art: 'spider', feintBreaks: true,
+      pattern: ['bite', 'web', 'windup', 'venom', 'bite', 'bite'], loopFrom: 0,
+      actions: {
+        bite: { label: '噛みつく', dmg: 7, target: 'random' },
+        web: { label: '糸を吐く', dmg: 3, target: 'all' },
+        windup: { label: '牙を鳴らしている', windup: true, note: '次に毒の牙が来る' },
+        venom: { label: '毒の牙', dmg: 14, target: 'lowest', heavy: true },
+      },
+    },
     soldier: {
-      name: '魔王軍の兵卒', hp: 90, armor: 6, art: 'soldier', feintBreaks: false, feintMul: 0.75, rockfall: true,
+      name: '魔王軍の兵卒', hp: 94, armor: 6, art: 'soldier', feintBreaks: false, feintMul: 0.75, rockfall: true,
       pattern: ['slash', 'sweep', 'slash', 'windup', 'big', 'slash', 'sweep', 'windup', 'big', 'slash', 'sweep', 'slash'],
       loopFrom: 9,
       actions: {
@@ -91,7 +111,7 @@
     const def = ENEMIES[enemyId];
     const s = {
       enemyId, def, rng,
-      up: { slash: (opts.up && opts.up.slash) || 0, heal: (opts.up && opts.up.heal) || 0 },
+      up: { slash: (opts.up && opts.up.slash) || 0, heal: (opts.up && opts.up.heal) || 0, fire: (opts.up && opts.up.fire) || 0 },
       party: MEMBERS.map((m) => ({ id: m.id, name: m.name, job: m.job, max: m.max, hp: m.max })),
       enemy: { name: def.name, hp: def.hp, max: def.hp, armor: def.armor, step: 0, stagger: 0, extended: false, rocks: 0, enraged: false },
       deck: shuffle(DECK.slice(), rng), discard: [], hand: [],
@@ -184,6 +204,7 @@
     if (card.type !== 'atk') return 0;
     let base = card.dmg;
     if (c === 'slash') base += s.up.slash;
+    if (c === 'fire') base += s.up.fire;
     if (c === 'combo') base *= alive(s).length;
     const ar = enemyArmor(s);
     let d = card.kind === 'magic' ? base - Math.floor(ar / 2) : base - ar;

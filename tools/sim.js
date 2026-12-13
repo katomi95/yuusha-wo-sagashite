@@ -52,8 +52,9 @@ const bots = {
   },
 };
 
-for (const enemy of ['rat', 'boar', 'turtle', 'soldier']) {
-  const up = enemy === 'soldier' || enemy === 'turtle' ? { slash: 1, heal: enemy === 'soldier' ? 2 : 0 } : enemy === 'boar' ? {} : {};
+const UPS = { rat: {}, boar: {}, dogs: { slash: 1 }, turtle: { slash: 1 }, spider: { slash: 1, heal: 2 }, soldier: { slash: 1, heal: 2, fire: 1 } };
+for (const enemy of ['rat', 'boar', 'dogs', 'turtle', 'spider', 'soldier']) {
+  const up = UPS[enemy];
   for (const [bn, bot] of Object.entries(bots)) {
     let win = 0, turns = 0, fell = 0, hpLeft = 0, rocks = 0;
     for (let g = 0; g < N; g++) {

@@ -29,7 +29,7 @@
     try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* noop */ } }
-  function ups() { return { slash: g.items.includes('glove') ? 1 : 0, heal: g.items.includes('notes') ? 2 : 0 }; }
+  function ups() { return { slash: g.items.includes('glove') ? 1 : 0, heal: g.items.includes('notes') ? 2 : 0, fire: g.items.includes('tome') ? 1 : 0 }; }
 
   // ─── マップ ───────────────────────
   const CROWD = [
@@ -400,7 +400,7 @@
   }
 
   // ─── 旅の地図 ──────────────────────
-  const ROUTE = ['liden', 'harna', 'sena', 'pass'];
+  const ROUTE = ['liden', 'harna', 'miro', 'sena', 'abbey', 'yoru', 'pass'];
   function openTravel() {
     const box = $('tmap');
     box.innerHTML = '';
@@ -461,7 +461,9 @@
       let h = g.journal.map((k) => `<div class="entry"><h3>${esc(D.JOURNAL[k].title)}</h3><p>${esc(D.JOURNAL[k].text)}</p></div>`).join('');
       const gear = [];
       if (g.items.includes('glove')) gear.push('猟師の手袋（ロイ：〈斬る〉+1）');
+      if (g.items.includes('prop')) gear.push('勇者の剣（小道具）（効果なし）');
       if (g.items.includes('notes')) gear.push('薬師の覚え書き（ティオ：〈癒し〉+2）');
+      if (g.items.includes('tome')) gear.push('古い魔導書（ネル：〈火球〉+1）');
       if (gear.length) h += `<p class="gear">持ち物：${gear.join('、')}</p>`;
       body.innerHTML = h;
     } else {
@@ -473,7 +475,7 @@
   document.querySelectorAll('#journal .tabs button').forEach((b) => { b.onclick = () => { jtab = b.dataset.tab; renderJournal(); if (jtab === 'log') $('jbody').scrollTop = 1e6; }; });
 
   // ─── 戦闘画面 ──────────────────────
-  const BG = { rat: 'forest', boar: 'field', turtle: 'swamp', soldier: 'pass' };
+  const BG = { rat: 'forest', boar: 'field', dogs: 'field', turtle: 'swamp', spider: 'cellar', soldier: 'pass' };
   const OWNER = { roy: 'ロイ', nel: 'ネル', tio: 'ティオ', all: '全員' };
   let bt = null; // { bs, id, resolve, reject, locked, tipShown }
   const ecv = $('ecv'), ectx = ecv.getContext('2d');

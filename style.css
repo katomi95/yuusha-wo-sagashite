@@ -127,6 +127,7 @@ button:focus-visible { outline: 3px solid #ffb84a; outline-offset: 2px; }
 #battle.forest { background: linear-gradient(#8fc6a0, #d8ecd0 55%, #6aa85a 55%, #5a9a4a); }
 #battle.field { background: linear-gradient(#a8d8f0, #f0f2d8 55%, #b08a5a 55%, #9a7448); }
 #battle.swamp { background: linear-gradient(#a0b8a8, #d8e0c8 55%, #5e7d4b 55%, #4e6a3e); }
+#battle.cellar { background: linear-gradient(#3a3440, #5a5060 55%, #4a4038 55%, #3a3028); }
 #battle.pass { background: linear-gradient(#a8b4c0, #d8d4cc 55%, #8e7e6c 55%, #7a6a5a); }
 .b-inner { width: 100%; max-width: 860px; display: flex; flex-direction: column; padding: 8px; gap: 6px; min-height: 0; }
 .b-enemy { position: relative; flex: 1; min-height: 140px; display: flex; flex-direction: column; align-items: center; }

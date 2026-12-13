@@ -203,6 +203,27 @@
         rect(c, px + 2, py + 6, 28, 12, '#fff4d8'); c.strokeStyle = '#d05a3a'; c.lineWidth = 1; c.strokeRect(px + 2.5, py + 6.5, 27, 11);
         c.fillStyle = '#d05a3a'; c.font = 'bold 8px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('歓迎', px + 16, py + 12.5);
         break;
+      case 'stage': {
+        const w = d.w * TS, h = d.h * TS;
+        rect(c, px, py + 10, w, h - 10, '#8a5a30'); rect(c, px, py + 10, w, 4, '#b07a44');
+        for (let i = 0; i < 6; i++) rect(c, px, py + 18 + i * 7, w, 1, '#6a4422');
+        rect(c, px - 2, py - 22, 6, h + 22, '#6a4422'); rect(c, px + w - 4, py - 22, 6, h + 22, '#6a4422');
+        rect(c, px - 2, py - 26, w + 4, 8, '#c0392b');
+        c.fillStyle = '#c0392b';
+        for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(px + 16 + i * (w - 32) / 5, py - 18, 7, 0, Math.PI); c.fill(); }
+        break;
+      }
+      case 'hatch':
+        rect(c, px + 4, py + 6, 24, 22, '#6a4a2a'); c.strokeStyle = '#3a2a18'; c.lineWidth = 2; c.strokeRect(px + 4, py + 6, 24, 22);
+        rect(c, px + 4, py + 15, 24, 2, '#3a2a18'); circ(c, px + 22, py + 22, 2, '#b8a070');
+        break;
+      case 'portraits':
+        rect(c, px + 14, py + 18, 3, 12, '#6a4a2a');
+        [[2, 2, '#c8a060'], [17, 0, '#a07a50'], [9, 12, '#b89060']].forEach(([ox, oy, col]) => {
+          rect(c, px + ox, py + oy, 13, 13, col); rect(c, px + ox + 2, py + oy + 2, 9, 9, '#e8d8b8');
+          circ(c, px + ox + 6.5, py + oy + 6, 2.6, '#c89a78');
+        });
+        break;
       case 'flowers': {
         const cols = ['#ff6a8a', '#ffd84a', '#ffffff'];
         for (let i = 0; i < 7; i++) circ(c, px + 5 + hash(d.x, d.y, i) * 22, py + 6 + hash(d.x, d.y, i + 7) * 20, 2.5, cols[i % 3]);
@@ -322,6 +343,29 @@
       rect(c, cx - 66, by - 32, 132, 10, '#3a5a2e');
       c.strokeStyle = '#2e4a26'; c.lineWidth = 3;
       for (let i = -1; i <= 1; i++) { c.beginPath(); c.ellipse(cx + i * 34, by - 50, 14, 12, 0, 0, Math.PI * 2); c.stroke(); }
+    } else if (art === 'dogs') {
+      c.translate(0, breath * 0.5);
+      [[-96, 4, 1.05], [84, 8, 1.1], [-4, 0, 1.35]].forEach(([ox, oy, k]) => {
+        const x = cx + ox, y = by - 8 + oy;
+        c.save(); c.translate(x, y); c.scale(k, k);
+        ell(c, 0, -34, 40, 20, '#7a7068'); ell(c, 36, -48, 17, 14, '#8a8078');
+        c.fillStyle = '#6a6058'; c.beginPath(); c.moveTo(30, -58); c.lineTo(34, -76); c.lineTo(42, -60); c.fill();
+        ell(c, 50, -44, 9, 6, '#8a8078'); circ(c, 58, -45, 2.5, '#1a1a1a'); circ(c, 40, -52, 2.5, '#e8d040');
+        for (let i = 0; i < 4; i++) rect(c, -28 + i * 17, -18, 6, 18, '#6a6058');
+        c.strokeStyle = '#6a6058'; c.lineWidth = 6; c.beginPath(); c.moveTo(-38, -40); c.quadraticCurveTo(-58, -56, -54, -70); c.stroke();
+        c.restore();
+      });
+    } else if (art === 'spider') {
+      c.translate(0, breath * 0.6);
+      c.strokeStyle = '#2a2228'; c.lineWidth = 6;
+      for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
+        c.beginPath(); c.moveTo(cx + sd * 20, by - 50);
+        c.quadraticCurveTo(cx + sd * (60 + i * 14), by - 110 + i * 18, cx + sd * (78 + i * 16), by - 4 - i * 2); c.stroke();
+      }
+      ell(c, cx, by - 74, 52, 40, '#3a3038'); ell(c, cx, by - 40, 28, 22, '#4a3e46');
+      for (let i = 0; i < 4; i++) circ(c, cx - 12 + i * 8, by - 44, 3.2, '#e04a3a');
+      rect(c, cx - 8, by - 22, 4, 10, '#d8d0c0'); rect(c, cx + 4, by - 22, 4, 10, '#d8d0c0');
+      ell(c, cx - 14, by - 92, 12, 6, 'rgba(255,255,255,0.12)');
     } else if (art === 'soldier') {
       const sw = state && state.swing ? -18 : 0;
       c.translate(0, breath * 0.3);
